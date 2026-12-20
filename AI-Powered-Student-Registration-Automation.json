@@ -1,0 +1,209 @@
+{
+  "name": "AI-Powered Student Registration Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "student registration form",
+        "formDescription": "Please enter your details to register.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Student name",
+              "fieldName": "first name"
+            },
+            {
+              "fieldLabel": "phone number",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "course ",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "java"
+                  },
+                  {
+                    "option": "python"
+                  },
+                  {
+                    "option": "c++"
+                  },
+                  {
+                    "option": "c"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "College name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d681fdc4-03fb-49e4-b1ec-b847adc0ed9a",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a256a3e-f17c-424e-9e1c-3b8c44a7a3e3",
+              "name": "student_name",
+              "value": "={{ $json[\"first name\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "c9f97965-5de9-4663-bb0f-cf5b60f46216",
+              "name": "phone_number",
+              "value": "={{ $json[\"phone number\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "04ab5661-5fb1-4773-a3ed-7b199d7168f6",
+              "name": "course",
+              "value": "={{ $json['course '] }}",
+              "type": "string"
+            },
+            {
+              "id": "7152c4f6-9bd2-491c-b5be-2fe943b76ae4",
+              "name": "email",
+              "value": "={{ $json[\"Email\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "b6f4c7ac-ba66-4ce3-883f-6cee481c80bb",
+              "name": "college",
+              "value": "={{ $json[\"College name\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "47920c2b-cb08-4bd7-9272-f3eb535ffe13",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional student registration assistant.\n\nGenerate a friendly and professional registration confirmation email using the following student details:\n\nStudent Name: {{ $json.student_name }}\nCourse: {{ $json.course }}\nCollege: {{ $json.college }}\n\nThe email should:\n1. Greet the student by name.\n2. Confirm that their registration details have been received.\n3. Mention their selected course.\n4. Welcome them warmly.\n5. Include a suitable email subject and closing.\n\nKeep the message simple, professional and friendly.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3957989f-445f-4ef8-856f-963bbf61a7ad",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        224
+      ],
+      "id": "f5155a5c-1919-41ac-adcf-a3bc997cc0d0",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "Registration Confirmation - Welcome!",
+        "emailType": "text",
+        "message": "={{ $('Basic LLM Chain').item.json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        0
+      ],
+      "id": "a142c34e-62f6-4a6d-a5cc-49fe3bc76d7e",
+      "name": "Send a message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eb237033-b559-46a5-8c3d-60117101d097",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "rq235Plqq9a41HFS",
+  "tags": []
+}
