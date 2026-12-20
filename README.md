@@ -56,3 +56,7 @@ Successfully implemented and tested AI-generated email automation.
 Sravanthi Gummireddy
 
 B.Tech – Computer Science and Engineering
+
+## Workflow Screenshot
+
+![n8n Student Registration Automation](WhatsApp%20Image%202026-12-20%20at%2012.21.59%20PM.webp)
